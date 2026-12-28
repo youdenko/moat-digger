@@ -22,6 +22,14 @@ Many ideas end right there, and that is the point: half an hour instead of a yea
 If yours survives, it digs on, for the moat: what still protects you when ten other people
 build the same thing next month.
 
+## You get a dashboard
+Every idea you save lands on one page on your own computer: the ranking, the hours, the money,
+the moats and the threats. It is a plain HTML page and sends nothing anywhere.
+
+![Moat Digger dashboard with one invented idea: score 0 of 100, blocked because no stranger has paid, 146 hours of digging, no break-even in 36 months](examples/sample/dashboard.png)
+
+*The idea in the picture is invented, and EUR 100 an hour is the placeholder rate.*
+
 ## What it cannot do
 It can tell you that the cat is probably dead, and that is all it can tell you. To find one
 alive, you have to take the lid off all the way: show a real person what you have, and ask:

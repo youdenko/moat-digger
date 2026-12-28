@@ -288,6 +288,10 @@ def eur(hours, rate):
     return "EUR {:,}".format(int(round(hours * rate)))
 
 
+def count_of(n, word):
+    return "%d %s%s" % (n, word, "" if n == 1 else "s")
+
+
 def chip(kind, text, tip=None):
     t = ' data-tip="%s"' % esc(tip) if tip else ""
     return '<span class="chip %s"%s><i aria-hidden="true">%s</i>%s</span>' % (kind, t, ICON[kind], esc(text))
@@ -758,7 +762,7 @@ def tiles(ideas, rate, horizon):
          "on assumed prices and sales, hours at EUR %d" % rate),
         ("Best Reachable, backed by digs", num(best["backed"]) if best else "-",
          "%s, of 100; the lowest band ends at 20" % best["name"] if best else ""),
-        ("Deep moats (7 or more) the digs reach", str(deep), "across %d live ideas" % len(live)),
+        ("Deep moats (7 or more) the digs reach", str(deep), "across %s" % count_of(len(live), "live idea")),
         ("Live ideas past the demand gate", "%d of %d" % (passed, len(live)), "a stranger has paid (level 3 or more)"),
         ("Digging planned in all live ideas", "%d h" % hours, "%s at EUR %d an hour" % (eur(hours, rate), rate)),
     ]
@@ -774,9 +778,9 @@ def render(data):
     parts = [
         '<header><h1><a class="logo" href="moat-digger-castle.html" title="Watch the castle dig its own moat" '
         'aria-label="Watch the castle dig its own moat">' + logo_svg(38) + '</a>Moat Digger</h1>'
-        + '<p>%d ideas assessed%s. Ranked by the score digging can reach in 12-24 months, '
+        + '<p>%s assessed%s. Ranked by the score digging can reach in 12-24 months, '
         'counting only changes that have a dig plan. Built %s.</p></header>' % (
-            len([i for i in ideas if not i.get("benchmark")]),
+            count_of(len([i for i in ideas if not i.get("benchmark")]), "idea"),
             (", plus %d outside (companies or other people's ideas) for comparison"
              % len([i for i in ideas if i.get("benchmark")]))
             if any(i.get("benchmark") for i in ideas) else "", esc(data["built"])),
