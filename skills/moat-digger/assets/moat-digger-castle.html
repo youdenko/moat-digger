@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moat Digger: the castle that digs its own moat</title>
+<link rel="icon" href="{{FAVICON}}">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --text: #191919; --muted: #666666; --ring: rgba(11,11,11,0.10);
+  --sky1: #cfe3f9; --sky2: #f4f8fc; --hill: #dfe7ee;
+  --stone: #d6d6d6; --stone2: #c7c7c7; --edge: #9a9a9a; --slit: #5c5c5c; --gate: #6b5a48;
+  --grass: #6bbf59; --wall: #7a5a3e;
+  --e1: #caa47c; --e2: #bf9970; --e3: #b38e66; --e4: #a7835c;
+  --arm: #f5a700; --armedge: #8a5c00; --cyl: #5c5c5c;
+  --water-top: #6aabf1; --water-deep: #0e3d7e; --foam: #ffffff;
+  --mud: #6f4b2f; --flag: #257de0; --star: 0; --cloud: 0.95; --moon: 0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --text: #efefef; --muted: #9c9c9c; --ring: rgba(255,255,255,0.10);
+    --sky1: #050d1a; --sky2: #15263d; --hill: #18222f;
+    --stone: #5d5d5d; --stone2: #4e4e4e; --edge: #7c7c7c; --slit: #fbb315; --gate: #3b3026;
+    --grass: #2f6b2a; --wall: #3a2a1d;
+    --e1: #5e4632; --e2: #56402e; --e3: #4e3a2a; --e4: #463427;
+    --arm: #f5a700; --armedge: #6b4700; --cyl: #2a2a2a;
+    --water-top: #338ced; --water-deep: #061d44; --foam: #cce3fd;
+    --mud: #8a6240; --flag: #338ced; --star: 1; --cloud: 0; --moon: 1;
+  }
+}
+html, body { margin: 0; height: 100%; }
+body { background: var(--page); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: flex; flex-direction: column; align-items: center; }
+header { width: min(96vw, 1500px); display: flex; align-items: center; gap: 14px; padding: 18px 0 12px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none;
+  font-size: 22px; font-weight: 600; }
+.brand:hover span { text-decoration: underline; }
+.sub { color: var(--muted); }
+.brand .arm { transform-box: view-box; transform-origin: 18.4px 11.4px; animation: logo-dig 1.1s ease-in-out infinite; }
+@keyframes logo-dig { 50% { transform: rotate(-14deg); } }
+.stage { position: relative; width: min(96vw, 1500px, calc((100vh - 120px) * 16 / 9)); aspect-ratio: 16 / 9;
+  border-radius: 12px; overflow: hidden; border: 1px solid var(--ring); }
+#scene { display: block; width: 100%; height: 100%; }
+.hud { position: absolute; left: 18px; top: 16px; padding: 10px 14px; border-radius: 10px;
+  background: color-mix(in srgb, var(--page) 78%, transparent); backdrop-filter: blur(4px); max-width: 360px; }
+.hud .big { font-size: 34px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.hud .lbl { color: var(--muted); font-size: 12.5px; }
+.hud p { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+#pause { position: absolute; right: 14px; top: 14px; font: inherit; font-size: 12.5px; color: var(--text);
+  background: color-mix(in srgb, var(--page) 78%, transparent); border: 1px solid var(--ring); border-radius: 999px;
+  padding: 5px 12px; cursor: pointer; }
+.star { opacity: var(--star); animation: tw 3.2s ease-in-out infinite alternate; }
+@keyframes tw { from { opacity: calc(var(--star) * 0.25); } to { opacity: var(--star); } }
+.cloud { opacity: var(--cloud); }
+.beacon { animation: blink 1.6s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .star, .beacon, .brand .arm { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="MOAT-DIGGER.html" title="Back to the board">
+    {{LOGO}}
+    <span>Moat Digger</span>
+  </a>
+  <span class="sub">The castle that digs its own moat. Back to the board: click the name.</span>
+</header>
+<div class="stage">
+  <svg id="scene" viewBox="-84 -70 1368 770" preserveAspectRatio="xMidYMid meet" role="img"
+       aria-label="A castle with a digger built into its keep, deepening the moat around it, one bucket at a time"></svg>
+  <div class="hud">
+    <div class="big"><span id="depth">2.9</span> m</div>
+    <div class="lbl">moat depth, <span id="buckets">0</span> <span id="bw">buckets</span> dug since you opened this page</div>
+    <p>Every dig makes the moat a little deeper. It never stops: a moat that is not dug fills up again.</p>
+  </div>
+  <button id="pause" type="button">Pause</button>
+</div>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.getElementById('scene');
+  var GY = 430, WY = 452, PX = 600, PY = 166, B = 170, M_PER_PX = 1 / 40;
+  var TR = { L: [160, 350], R: [850, 1040] };
+  var yb = { L: 545, R: 545 }, ybShow = { L: 545, R: 545 };
+  var camH = 770, TOP = -70;
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  function line(e, x1, y1, x2, y2) {
+    e.setAttribute('x1', x1); e.setAttribute('y1', y1); e.setAttribute('x2', x2); e.setAttribute('y2', y2);
+  }
+
+  // ---------- defs ----------
+  var defs = el('defs', {});
+  var sky = el('linearGradient', { id: 'sky', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 0, y2: GY }, defs);
+  el('stop', { offset: 0, style: 'stop-color:var(--sky1)' }, sky);
+  el('stop', { offset: 1, style: 'stop-color:var(--sky2)' }, sky);
+  function wgrad(id) {
+    var g = el('linearGradient', { id: id, gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1: WY, y2: 600 }, defs);
+    el('stop', { offset: 0, style: 'stop-color:var(--water-top)' }, g);
+    el('stop', { offset: 1, style: 'stop-color:var(--water-deep)' }, g);
+    return g;
+  }
+  var grad = { L: wgrad('wL'), R: wgrad('wR') };
+  var clip = el('clipPath', { id: 'gclip' }, defs);
+  var clipPath = el('path', {}, clip);
+
+  // ---------- sky, stars, moon, clouds, hills ----------
+  el('rect', { x: -9000, y: -6000, width: 19000, height: 6000 + GY + 2, fill: 'url(#sky)' });
+  var seed = 7;
+  function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  for (var i = 0; i < 90; i++) {
+    var s = el('circle', { cx: -1600 + rnd() * 4400, cy: -900 + rnd() * 1230, r: 0.6 + rnd() * 1.2, fill: '#ffffff', 'class': 'star' });
+    s.style.animationDelay = (-rnd() * 3.2).toFixed(2) + 's';
+  }
+  var mm = el('mask', { id: 'moonm' }, defs);
+  el('rect', { x: 950, y: 30, width: 120, height: 120, fill: '#fff' }, mm);
+  el('circle', { cx: 1021, cy: 84, r: 22, fill: '#000' }, mm);
+  el('circle', { cx: 1010, cy: 92, r: 24, fill: '#e8eef7', mask: 'url(#moonm)', style: 'opacity:var(--moon)' });
+  var clouds = [];
+  [[0, 70, 1], [900, 120, 0.8], [1700, 46, 1.15]].forEach(function (c) {
+    var g = el('g', { 'class': 'cloud' });
+    el('ellipse', { cx: 0, cy: 0, rx: 46 * c[2], ry: 15 * c[2], fill: '#ffffff' }, g);
+    el('ellipse', { cx: -26 * c[2], cy: 4, rx: 30 * c[2], ry: 12 * c[2], fill: '#ffffff' }, g);
+    el('ellipse', { cx: 24 * c[2], cy: -7 * c[2], rx: 30 * c[2], ry: 15 * c[2], fill: '#ffffff' }, g);
+    clouds.push({ g: g, base: c[0], y: c[1] });
+  });
+  el('path', { d: 'M-3000 432 L-3000 398 Q-1800 340 -600 394 T1800 386 T4200 392 L4200 432 Z', fill: 'var(--hill)' });
+
+  // ---------- trench back walls (behind the arm) ----------
+  var back = { L: el('path', { fill: 'var(--wall)' }), R: el('path', { fill: 'var(--wall)' }) };
+
+  // ---------- castle ----------
+  var castle = el('g', {});
+  function block(x1, x2, top, mh) {
+    var n = Math.max(3, Math.round((x2 - x1) / 14)) | 1, w = (x2 - x1) / n;
+    var d = 'M' + x1 + ' ' + GY + ' L' + x1 + ' ' + (top - mh);
+    for (var i = 0; i < n; i++) {
+      var xb = x1 + (i + 1) * w;
+      if (i % 2 === 0) { d += ' L' + xb + ' ' + (top - mh); if (i < n - 1) d += ' L' + xb + ' ' + top; }
+      else { d += ' L' + xb + ' ' + top + ' L' + xb + ' ' + (top - mh); }
+    }
+    return d + ' L' + x2 + ' ' + GY + ' Z';
+  }
+  function mortar(x1, x2, top) {
+    for (var y = top + 18, r = 0; y < GY - 4; y += 20, r++) {
+      el('line', { x1: x1 + 2, y1: y, x2: x2 - 2, y2: y, stroke: 'var(--edge)', 'stroke-width': 1, opacity: 0.35 }, castle);
+      for (var x = x1 + 12 + (r % 2) * 12; x < x2 - 6; x += 24)
+        el('line', { x1: x, y1: y, x2: x, y2: Math.min(GY, y + 20), stroke: 'var(--edge)', 'stroke-width': 1, opacity: 0.25 }, castle);
+    }
+  }
+  var st = { stroke: 'var(--edge)', 'stroke-width': 1.5, 'stroke-linejoin': 'round' };
+  function part(x1, x2, top, mh, fill) {
+    var a = { d: block(x1, x2, top, mh), fill: fill };
+    for (var k in st) a[k] = st[k];
+    el('path', a, castle);
+    mortar(x1, x2, top);
+  }
+  part(436, 764, 340, 14, 'var(--stone2)');
+  part(372, 442, 250, 18, 'var(--stone)');
+  part(758, 828, 250, 18, 'var(--stone)');
+  part(530, 670, 205, 18, 'var(--stone)');
+  [[403, 290], [403, 362], [789, 290], [789, 362], [556, 250], [636, 250], [556, 310], [636, 310]].forEach(function (p) {
+    el('rect', { x: p[0] - 4, y: p[1], width: 8, height: 24, rx: 4, fill: 'var(--slit)' }, castle);
+  });
+  el('path', { d: 'M578 430 V394 A22 22 0 0 1 622 394 V430 Z', fill: 'var(--gate)', stroke: 'var(--edge)', 'stroke-width': 1.5 }, castle);
+  for (var gx = 586; gx <= 614; gx += 7) el('line', { x1: gx, y1: 378, x2: gx, y2: 430, stroke: 'var(--edge)', 'stroke-width': 1.5, opacity: 0.8 }, castle);
+  for (var gy = 392; gy <= 426; gy += 9) el('line', { x1: 579, y1: gy, x2: 621, y2: gy, stroke: 'var(--edge)', 'stroke-width': 1.5, opacity: 0.8 }, castle);
+  el('rect', { x: 492, y: 330, width: 40, height: 14, rx: 3, fill: '#262626' }, castle);  // spoil chutes
+  el('rect', { x: 692, y: 330, width: 40, height: 14, rx: 3, fill: '#262626' }, castle);
+  [407, 793].forEach(function (x) { el('line', { x1: x, y1: 234, x2: x, y2: 176, stroke: 'var(--edge)', 'stroke-width': 2.5 }, castle); });
+  var flags = [el('path', { fill: 'var(--flag)' }), el('path', { fill: 'var(--flag)' })];
+  // the digger's cab, built into the top of the keep
+  el('rect', { x: 566, y: 146, width: 68, height: 44, rx: 8, fill: 'var(--arm)', stroke: 'var(--armedge)', 'stroke-width': 2 });
+  el('rect', { x: 576, y: 154, width: 26, height: 18, rx: 3, fill: '#1b2a3a', opacity: 0.85 });
+  el('circle', { cx: 622, cy: 154, r: 3.2, fill: '#dc3c3d', 'class': 'beacon' });
+
+  // ---------- the arm ----------
+  var arm = el('g', {});
+  function L(w, color) { return el('line', { stroke: color, 'stroke-width': w, 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke' }, arm); }
+  var cyl1 = L(5, 'var(--cyl)'), boomO = L(19, 'var(--armedge)'), boom = L(15, 'var(--arm)');
+  var innerO = L(9, 'var(--armedge)'), inner = L(6, '#c9c9c9');
+  var sleeveO = L(14, 'var(--armedge)'), sleeve = L(10, 'var(--arm)'), cyl2 = L(4, 'var(--cyl)');
+  var bucket = el('g', {}, arm);
+  el('path', { d: 'M-10 -6 L14 -6 Q34 16 14 38 L-8 44 Z', fill: 'var(--arm)', stroke: 'var(--armedge)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' }, bucket);
+  var mud = el('path', { d: 'M-8 4 Q8 -4 20 8 Q24 28 10 36 L-6 40 Z', fill: 'var(--mud)' }, bucket);
+  el('path', { d: 'M-6 43 l-9 5 l3 -8 Z M-9 32 l-9 3 l4 -7 Z', fill: 'var(--armedge)' }, bucket);
+  var elbow = el('circle', { r: 6, fill: 'var(--armedge)' }, arm);
+  el('circle', { cx: 0, cy: 0, r: 9, fill: 'var(--armedge)' }, arm);
+
+  // ---------- ground, water, grass, particles ----------
+  var ground = el('path', { fill: 'var(--e1)', stroke: 'var(--wall)', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+  var strata = el('g', { 'clip-path': 'url(#gclip)' });
+  for (var k2 = 0; k2 < 150; k2++)
+    el('rect', { x: -9000, y: GY + 8 + k2 * 46, width: 19000, height: 46, fill: 'var(--e' + (1 + k2 % 4) + ')' }, strata);
+  for (var p2 = 0; p2 < 260; p2++)
+    el('ellipse', { cx: -400 + rnd() * 2000, cy: GY + 20 + rnd() * 2400, rx: 2 + rnd() * 5, ry: 1.5 + rnd() * 3, fill: 'var(--wall)', opacity: 0.35 }, strata);
+  var water = { L: el('path', { fill: 'url(#wL)', opacity: 0.88 }), R: el('path', { fill: 'url(#wR)', opacity: 0.88 }) };
+  var surf = {
+    L: el('path', { fill: 'none', stroke: 'var(--foam)', 'stroke-width': 1.6, opacity: 0.65 }),
+    R: el('path', { fill: 'none', stroke: 'var(--foam)', 'stroke-width': 1.6, opacity: 0.65 })
+  };
+  [[-9000, TR.L[0]], [TR.L[1], TR.R[0]], [TR.R[1], 10000]].forEach(function (g) {
+    el('rect', { x: g[0], y: GY - 3, width: g[1] - g[0], height: 7, fill: 'var(--grass)' });
+  });
+  var pg = el('g', {}), pool = [], parts = [];
+  for (var q = 0; q < 80; q++) pool.push(el('circle', { r: 0, fill: 'none' }, pg));
+
+  // ---------- timeline ----------
+  var SEQ = [
+    { d: 1.0, a: 'RAISED', b: 'SURF', c0: 0.3, c1: 0 },
+    { d: 0.9, a: 'SURF', b: 'BS', c0: 0, c1: 0 },
+    { d: 1.2, a: 'BS', b: 'BE', c0: 0, c1: 1, scoop: true },
+    { d: 0.9, a: 'BE', b: 'SURF2', c0: 1, c1: 1, drip: true },
+    { d: 0.7, a: 'SURF2', b: 'RAISED', c0: 1, c1: 1, drip: true },
+    { d: 0.9, a: 'RAISED', b: 'DUMP', c0: 1, c1: 1 },
+    { d: 0.6, a: 'DUMP', b: 'DUMP', c0: 1, c1: -0.85, dump: true },
+    { d: 0.4, a: 'DUMP', b: 'DUMP', c0: -0.85, c1: 0.3 },
+    { d: 1.6, a: 'DUMP', b: 'RAISED', c0: 0.3, c1: 0.3, swing: true }
+  ];
+  var side = 'R', step = 0, stepT = 0, fired = false, loaded = false, buckets = 0, phiBase = 0, T = 0, dripT = 0;
+
+  function pose(n, s) {
+    var b = ybShow[s];
+    if (n === 'RAISED') return { d: 235, h: -45 };
+    if (n === 'SURF') return { d: 352, h: WY - PY - 60 };
+    if (n === 'BS') return { d: 372, h: b - PY - 40 };
+    if (n === 'BE') return { d: 318, h: b - PY - 40 };
+    if (n === 'SURF2') return { d: 318, h: WY - PY - 80 };
+    return { d: 112, h: 112 };  // DUMP, over the chute
+  }
+  function ease(u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+  function solve(d, h) {
+    var r = Math.hypot(d, h), S = Math.max(150, r - 0.35 * B), a = Math.atan2(h, d);
+    var c = Math.max(-1, Math.min(1, (B * B + r * r - S * S) / (2 * B * r)));
+    var t1 = a - Math.acos(c), ex = B * Math.cos(t1), ey = B * Math.sin(t1);
+    return { ex: ex, ey: ey, t1: t1, t2: Math.atan2(h - ey, d - ex), S: S, tx: d, ty: h };
+  }
+  function rot(p, curl) { return p.t2 * 180 / Math.PI - 90 - 25 + curl * 80; }
+  function world(p, curl, cosphi, lx, ly) {  // a point given in the bucket's own frame, in scene coordinates
+    var a = rot(p, curl) * Math.PI / 180;
+    var x = p.tx + lx * Math.cos(a) - ly * Math.sin(a), y = p.ty + lx * Math.sin(a) + ly * Math.cos(a);
+    return { x: PX + x * cosphi, y: PY + y };
+  }
+  function spawn(x, y, vx, vy, r, kind, life) {
+    parts.push({ x: x, y: y, vx: vx, vy: vy, r: r, kind: kind, life: life, age: 0 });
+  }
+
+  var cur = null;
+  function update(dt) {
+    T += dt;
+    ybShow.L += (yb.L - ybShow.L) * Math.min(1, dt * 3);
+    ybShow.R += (yb.R - ybShow.R) * Math.min(1, dt * 3);
+    stepT += dt;
+    while (stepT >= SEQ[step].d) {
+      stepT -= SEQ[step].d; step++; fired = false;
+      if (step >= SEQ.length) { step = 0; side = side === 'R' ? 'L' : 'R'; phiBase += Math.PI; }
+    }
+    var sq = SEQ[step], u = ease(Math.min(1, stepT / sq.d));
+    var A = pose(sq.a, side), Bp = pose(sq.b, side);
+    var curl = sq.c0 + (sq.c1 - sq.c0) * u;
+    var phi = phiBase + (sq.swing ? u * Math.PI : 0), cosphi = Math.cos(phi);
+    var p = solve(A.d + (Bp.d - A.d) * u, A.h + (Bp.h - A.h) * u);
+    if (sq.scoop && !fired && stepT >= sq.d * 0.45) {
+      fired = true; yb[side] += 6; buckets++; loaded = true;
+      var w = world(p, curl, cosphi, -6, 40);
+      for (var i = 0; i < 9; i++) spawn(w.x + (Math.random() - 0.5) * 30, w.y - 4, (Math.random() - 0.5) * 20, -60 - Math.random() * 70, 1.5 + Math.random() * 2.5, 'bubble', 4);
+      for (var j = 0; j < 8; j++) spawn(w.x + (Math.random() - 0.5) * 40, ybShow[side] - 6, (Math.random() - 0.5) * 30, -10 - Math.random() * 15, 4 + Math.random() * 6, 'silt', 1.8);
+    }
+    if (sq.drip) {
+      dripT += dt;
+      var low = world(p, curl, cosphi, 0, 40);
+      if (dripT > 0.09 && low.y < WY - 6) { dripT = 0; spawn(low.x + (Math.random() - 0.5) * 16, low.y, 0, 30, 1.8, 'drop', 2); }
+    }
+    if (sq.dump && !fired && stepT > 0.12) {
+      fired = true; loaded = false;
+      var m = world(p, curl, cosphi, 2, 22);
+      for (var k = 0; k < 16; k++) spawn(m.x + (Math.random() - 0.5) * 14, m.y, (Math.random() - 0.5) * 60, Math.random() * 40, 2.5 + Math.random() * 3.5, 'mud', 2);
+    }
+    for (var n = parts.length - 1; n >= 0; n--) {
+      var q = parts[n]; q.age += dt;
+      if (q.kind === 'mud' || q.kind === 'drop') q.vy += 900 * dt;
+      if (q.kind === 'bubble') q.vx = Math.sin(T * 9 + n) * 18;
+      if (q.kind === 'silt') { q.vx *= 0.98; q.vy *= 0.98; }
+      q.x += q.vx * dt; q.y += q.vy * dt;
+      var gone = q.age > q.life || (q.kind === 'mud' && q.y > 344) || (q.kind === 'drop' && q.y > WY) || (q.kind === 'bubble' && q.y < WY + 2);
+      if (gone) parts.splice(n, 1);
+    }
+    cur = { p: p, curl: curl, cosphi: cosphi };
+  }
+
+  function trench(s) {
+    var x1 = TR[s][0], x2 = TR[s][1], b = ybShow[s], ins = Math.min(48, 0.25 * (b - GY));
+    return { x1: x1, x2: x2, b: b, ins: ins };
+  }
+  function render() {
+    var p = cur.p, c = cur.cosphi;
+    arm.setAttribute('transform', 'matrix(' + c.toFixed(4) + ',0,0,1,' + PX + ',' + PY + ')');
+    line(boomO, 0, 0, p.ex, p.ey); line(boom, 0, 0, p.ex, p.ey);
+    var ux = Math.cos(p.t2), uy = Math.sin(p.t2), sl = Math.min(p.S, 150);
+    var sx = p.ex + ux * sl, sy = p.ey + uy * sl;
+    line(sleeveO, p.ex, p.ey, sx, sy); line(sleeve, p.ex, p.ey, sx, sy);
+    line(innerO, sx, sy, p.tx, p.ty); line(inner, sx, sy, p.tx, p.ty);
+    var nx = -Math.sin(p.t1), ny = Math.cos(p.t1);
+    line(cyl1, 12, 16, p.ex * 0.45 + nx * 11, p.ey * 0.45 + ny * 11);
+    line(cyl2, p.ex * 0.8 - nx * 12, p.ey * 0.8 - ny * 12, p.ex + ux * 50, p.ey + uy * 50);
+    elbow.setAttribute('cx', p.ex); elbow.setAttribute('cy', p.ey);
+    bucket.setAttribute('transform', 'translate(' + p.tx + ' ' + p.ty + ') rotate(' + rot(p, cur.curl) + ')');
+    mud.style.opacity = loaded ? 1 : 0;
+
+    var gd = 'M-9000 ' + GY;
+    ['L', 'R'].forEach(function (s) {
+      var t = trench(s), d = 'M' + t.x1 + ' ' + GY + ' L' + (t.x1 + t.ins) + ' ' + t.b + ' L' + (t.x2 - t.ins) + ' ' + t.b + ' L' + t.x2 + ' ' + GY + ' Z';
+      back[s].setAttribute('d', d);
+      gd += ' L' + t.x1 + ' ' + GY + ' L' + (t.x1 + t.ins) + ' ' + t.b + ' L' + (t.x2 - t.ins) + ' ' + t.b + ' L' + t.x2 + ' ' + GY;
+      var f = (WY - GY) / (t.b - GY), xa = t.x1 + t.ins * f, xb = t.x2 - t.ins * f, sp = '';
+      for (var x = xa; x <= xb + 0.1; x += 10) {
+        var xx = Math.min(x, xb), y = WY + 2.2 * Math.sin(0.05 * xx + T * 2.4) + 1.2 * Math.sin(0.13 * xx - T * 1.7);
+        sp += (sp ? ' L' : 'M') + xx.toFixed(1) + ' ' + y.toFixed(1);
+      }
+      surf[s].setAttribute('d', sp);
+      water[s].setAttribute('d', sp + ' L' + (t.x2 - t.ins) + ' ' + t.b + ' L' + (t.x1 + t.ins) + ' ' + t.b + ' Z');
+      grad[s].setAttribute('y2', t.b);
+    });
+    gd += ' L10000 ' + GY + ' L10000 9000 L-9000 9000 Z';
+    ground.setAttribute('d', gd); clipPath.setAttribute('d', gd);
+
+    [407, 793].forEach(function (x0, i) {
+      var top = '', bot = '';
+      for (var j = 0; j <= 8; j++) {
+        var xx = x0 + j * 5.6, w = Math.sin(T * 4 - j * 0.6 + i) * 2.4 * (j / 8);
+        top += (j ? ' L' : 'M') + xx.toFixed(1) + ' ' + (178 + w).toFixed(1);
+        bot = ' L' + xx.toFixed(1) + ' ' + (200 + w).toFixed(1) + bot;
+      }
+      flags[i].setAttribute('d', top + bot + ' Z');
+    });
+    clouds.forEach(function (cl) {
+      var x = ((cl.base + T * 9) % 2800) - 900;
+      cl.g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + cl.y + ')');
+    });
+    for (var k = 0; k < pool.length; k++) {
+      var e = pool[k], q = parts[k];
+      if (!q) { e.setAttribute('r', 0); continue; }
+      e.setAttribute('cx', q.x.toFixed(1)); e.setAttribute('cy', q.y.toFixed(1)); e.setAttribute('r', q.r);
+      if (q.kind === 'bubble') { e.setAttribute('fill', 'none'); e.setAttribute('stroke', 'var(--foam)'); e.setAttribute('stroke-width', 1.2); e.setAttribute('opacity', 0.8); }
+      else if (q.kind === 'drop') { e.setAttribute('fill', 'var(--water-top)'); e.setAttribute('stroke', 'none'); e.setAttribute('opacity', 0.9); }
+      else if (q.kind === 'silt') { e.setAttribute('fill', 'var(--mud)'); e.setAttribute('stroke', 'none'); e.setAttribute('opacity', (0.45 * (1 - q.age / q.life)).toFixed(2)); }
+      else { e.setAttribute('fill', 'var(--mud)'); e.setAttribute('stroke', 'none'); e.setAttribute('opacity', 1); }
+    }
+
+    var target = Math.max(770, Math.max(ybShow.L, ybShow.R) + 115 - TOP);
+    camH += (target - camH) * 0.03;
+    var W = camH * 16 / 9;
+    svg.setAttribute('viewBox', (PX - W / 2).toFixed(1) + ' ' + TOP + ' ' + W.toFixed(1) + ' ' + camH.toFixed(1));
+    depthEl.textContent = (((ybShow.L + ybShow.R) / 2 - GY) * M_PER_PX).toFixed(1);
+    bucketsEl.textContent = buckets;
+    bwEl.textContent = buckets === 1 ? 'bucket' : 'buckets';
+  }
+
+  var depthEl = document.getElementById('depth'), bucketsEl = document.getElementById('buckets'), bwEl = document.getElementById('bw');
+  var btn = document.getElementById('pause'), running = true, last = null;
+  function frame(now) {
+    if (!running) { last = null; return; }
+    requestAnimationFrame(frame);
+    if (last === null) { last = now; return; }
+    if (now - last < 32) return;  // about 30 frames a second is enough
+    update(Math.min(0.1, (now - last) / 1000)); last = now;
+    render();
+  }
+  btn.addEventListener('click', function () {
+    running = !running; btn.textContent = running ? 'Pause' : 'Play';
+    if (running) requestAnimationFrame(frame);
+  });
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    step = 2; stepT = 0.4; update(0); render(); running = false; btn.textContent = 'Play';
+  } else {
+    var pre = parseFloat(new URLSearchParams(location.search).get('t') || '0');  // ?t=120 starts two minutes in
+    for (var pt = 0; pt < pre; pt += 1 / 30) update(1 / 30);
+    if (pre) camH = Math.max(770, Math.max(yb.L, yb.R) + 115 - TOP);
+    update(0); render(); requestAnimationFrame(frame);
+  }
+})();
+</script>
+</body>
+</html>

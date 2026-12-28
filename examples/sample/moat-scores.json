@@ -1,0 +1,41 @@
+{
+  "name": "Invoice Reminder (invented example)",
+  "slug": "sample-invoice-reminder",
+  "date": "2026-12-29",
+  "framework_version": 2,
+  "verdict": "Invented example: automatic payment reminders for freelancers. Nobody has paid, accounting packages already send reminders and a chat assistant writes them for nothing; prove that strangers pay before building",
+  "pricing_model": "flat_tier",
+  "demand": {"level": 1, "note": "Invented: three freelancers say they chase late invoices by hand for about two hours a month; none has committed anything"},
+  "economics": {"status": "unknown", "note": "No revenue. Plan: EUR 9 a month; passes on paper if freelancers pay it"},
+  "moat_trend": "none yet; accounting packages would narrow any moat",
+  "status": "live (TEST FIRST: ten strangers pay EUR 9 in advance within 4 weeks)",
+  "digs": [
+    {"threat": "V11", "to": 0, "route": "Sign a data processing agreement with the mail provider; add terms for sending in the customer's name", "when": "Before the first paying customer", "hours": 6, "months": 1, "gate": "now", "hours_basis": "Estimate: two standard documents", "must_be_true": "The mail provider offers such an agreement", "first_proof": "Signed agreement and published terms", "confidence": "M", "source": "Invented for this example"},
+    {"moat": "M3", "to": 5, "route": "Send the reminders from the customer's own mail address on rules the customer sets, and stop when the bank feed shows the payment", "when": "P1 after the first payment", "hours": 80, "months": 5, "gate": "first_sale", "hours_basis": "Estimate: mail sending 30 h, bank feed 40 h, rules 10 h", "must_be_true": "Customers allow sending in their name and connect their bank", "first_proof": "Ten invoices chased and closed without the customer touching them", "confidence": "L", "source": "Invented for this example"},
+    {"moat": "M7", "to": 4, "route": "Record which wording and timing got an invoice paid fastest, across all customers, and use it for the next reminder", "when": "P2, with traction", "hours": 60, "months": 12, "gate": "first_sale", "hours_basis": "Estimate: outcome tracking 30 h, selection logic 30 h", "must_be_true": "Enough paid and unpaid invoices to compare, and results differ by wording", "first_proof": "A measured shorter time to payment for the learned wording", "confidence": "L", "source": "Invented for this example"}
+  ],
+  "revenue": {
+    "model": "Subscription for freelancers, EUR 9 a month.",
+    "price_once": 0, "price_month": 9, "first_sale_month": 3, "new_per_month": 5, "churn_month": 0.04, "margin": 0.85,
+    "hours_per_sale": 0.5, "run_hours_month": 8, "pace_hours_month": 30,
+    "basis": "All numbers are invented for this example.",
+    "confidence": "L"
+  },
+  "scenarios": [
+    {
+      "label": "Today",
+      "attacks": {"V1": 1, "V2": 2, "V3": 1, "V4": 2, "V5": 0, "V6": 2, "V7": 0, "V8": 0, "V9": 1, "V10": 1, "V11": 1},
+      "moats": {"M1": 0, "M2": 0, "M3": 0, "M4": 0, "M5": 0, "M6": 0, "M7": 0, "M8": 1, "M9": 0, "M10": 0, "M11": 0}
+    },
+    {
+      "label": "Reachable",
+      "attacks": {"V1": 1, "V2": 2, "V3": 1, "V4": 2, "V5": 0, "V6": 2, "V7": 0, "V8": 0, "V9": 1, "V10": 1, "V11": 0},
+      "moats": {"M1": 3, "M2": 2, "M3": 5, "M4": 2, "M5": 0, "M6": 0, "M7": 4, "M8": 3, "M9": 0, "M10": 0, "M11": 0}
+    },
+    {
+      "label": "Stretch",
+      "attacks": {"V1": 1, "V2": 1, "V3": 1, "V4": 1, "V5": 0, "V6": 1, "V7": 0, "V8": 0, "V9": 1, "V10": 1, "V11": 0},
+      "moats": {"M1": 5, "M2": 3, "M3": 7, "M4": 4, "M5": 0, "M6": 0, "M7": 7, "M8": 4, "M9": 0, "M10": 0, "M11": 0}
+    }
+  ]
+}
