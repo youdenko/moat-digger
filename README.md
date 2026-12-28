@@ -8,7 +8,7 @@ You know the famous cat in the box. Your startup is the same box. As long as it 
 head or in your "garage", it is brilliant and worthless at the same time. And while the lid
 stays on, you get to believe the half you like better.
 
-Read the full article: [Schrödinger's Startup Box](https://youdenko.com/schrodingers-startup-box/).
+Read the full article: [Schrödinger's Startup Box](https://youdenko.com/schrodingers-startup-box/?utm_source=github).
 
 ## What it does
 In about half an hour it asks the questions you would rather skip:
