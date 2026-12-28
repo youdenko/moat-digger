@@ -5,13 +5,8 @@ has not fallen in love with your idea.
 
 ## Why: Schrödinger's Startup Box
 You know the famous cat in the box. Your startup is the same box. As long as it stays in your
-head or in your "garage", it is brilliant and worthless at the same time, and while the lid
-stays on, you get to believe the half you like better. Lifting the lid costs one afternoon. The
-whole method fits on a napkin, and most founders used the napkin to sketch the logo. Then AI
-arrived, and now everybody builds the whole thing, with the login, the settings page and the
-dark mode. Stripe works. Revenue does not. And when we do ask somebody, we ask our friends. Of
-course they like the idea. They like YOU. "I'd pay $20." "Monthly?" "To stop hearing about it."
-The cat has nine lives. You have six months of runway.
+head or in your "garage", it is brilliant and worthless at the same time. And while the lid
+stays on, you get to believe the half you like better.
 
 Read the full article: [Schrödinger's Startup Box](https://youdenko.com/moat-digger/).
 
