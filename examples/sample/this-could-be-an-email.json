@@ -1,0 +1,42 @@
+{
+  "name": "This Could Be an Email",
+  "slug": "this-could-be-an-email",
+  "date": "2026-12-29",
+  "framework_version": 2,
+  "verdict": "Invented example: an agent that joins your meeting, ends it and sends the email instead. Everybody loves the demo and nobody has paid; ask for money before building the part that hangs up",
+  "pricing_model": "outcome_based",
+  "demand": {"level": 2, "note": "Invented: six teams run a free pilot. Two managers asked to remove it from their own meetings. No money so far"},
+  "economics": {"status": "watch", "note": "Invented: passes on paper at EUR 120 per team a month; AI costs grow with the length of the meetings it fails to stop"},
+  "moat_trend": "stable: the big meeting platforms earn more when people meet more",
+  "status": "live (TEST FIRST: two of the six pilot teams pay for month two)",
+  "digs": [
+    {"threat": "V11", "to": 0, "route": "Do not record people; listen only for an agenda and a decision, with written consent of the team", "when": "Before the first paying team", "hours": 12, "months": 1, "gate": "now", "hours_basis": "Estimate: consent text 4 h, changes to the agent 8 h", "must_be_true": "It can judge a meeting without recording it", "first_proof": "A works council says yes", "confidence": "M", "source": "Invented for this example"},
+    {"moat": "M9", "to": 7, "route": "Charge for every meeting that did not happen. A platform that sells meetings will not sell fewer of them", "when": "P0, next 30 days", "hours": 30, "months": 3, "gate": "now", "hours_basis": "Estimate: new price model 10 h, counting avoided meetings 20 h", "must_be_true": "Teams agree on what an avoided meeting is", "first_proof": "One team pays an invoice for meetings it did not have", "confidence": "L", "source": "Invented for this example"},
+    {"moat": "M3", "to": 5, "route": "Let the agent close the meeting by itself after a two-minute warning", "when": "P1, after the first payment", "hours": 80, "months": 6, "gate": "first_sale", "hours_basis": "Estimate: decision rules 40 h, calendar and call control 40 h", "must_be_true": "Somebody dares to switch this on", "first_proof": "Ten meetings ended and nobody called back", "confidence": "L", "source": "Invented for this example"},
+    {"moat": "M7", "to": 5, "route": "Learn across all teams which agendas end in a decision and which end in another meeting", "when": "P2, with traction", "hours": 70, "months": 12, "gate": "first_sale", "hours_basis": "Estimate: outcome tracking 40 h, shared model 30 h", "must_be_true": "Teams mark whether the email was enough", "first_proof": "Predictions beat the opinion of the person who called the meeting", "confidence": "L", "source": "Invented for this example"}
+  ],
+  "revenue": {
+    "model": "Subscription per team, EUR 120 a month.",
+    "price_once": 0, "price_month": 120, "first_sale_month": 4, "new_per_month": 2, "churn_month": 0.05, "margin": 0.85,
+    "hours_per_sale": 2, "run_hours_month": 8, "pace_hours_month": 30,
+    "basis": "All numbers are invented for this example.",
+    "confidence": "L"
+  },
+  "scenarios": [
+    {
+      "label": "Today",
+      "attacks": {"V1": 1, "V2": 2, "V3": 1, "V4": 1, "V5": 0, "V6": 1, "V7": 0, "V8": 0, "V9": 1, "V10": 0, "V11": 1},
+      "moats": {"M1": 0, "M2": 0, "M3": 2, "M4": 0, "M5": 0, "M6": 2, "M7": 1, "M8": 0, "M9": 4, "M10": 0, "M11": 0}
+    },
+    {
+      "label": "Reachable",
+      "attacks": {"V1": 1, "V2": 2, "V3": 1, "V4": 1, "V5": 0, "V6": 1, "V7": 0, "V8": 0, "V9": 1, "V10": 0, "V11": 0},
+      "moats": {"M1": 3, "M2": 0, "M3": 5, "M4": 2, "M5": 0, "M6": 4, "M7": 5, "M8": 0, "M9": 7, "M10": 0, "M11": 0}
+    },
+    {
+      "label": "Stretch",
+      "attacks": {"V1": 1, "V2": 1, "V3": 1, "V4": 1, "V5": 0, "V6": 1, "V7": 0, "V8": 0, "V9": 1, "V10": 0, "V11": 0},
+      "moats": {"M1": 5, "M2": 0, "M3": 7, "M4": 4, "M5": 0, "M6": 6, "M7": 7, "M8": 0, "M9": 8, "M10": 0, "M11": 0}
+    }
+  ]
+}

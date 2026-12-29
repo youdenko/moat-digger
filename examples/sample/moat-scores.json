@@ -1,6 +1,6 @@
 {
-  "name": "Invoice Reminder (invented example)",
-  "slug": "sample-invoice-reminder",
+  "name": "Invoice Reminder",
+  "slug": "invoice-reminder",
   "date": "2026-12-29",
   "framework_version": 2,
   "verdict": "Invented example: automatic payment reminders for freelancers. Nobody has paid, accounting packages already send reminders and a chat assistant writes them for nothing; prove that strangers pay before building",

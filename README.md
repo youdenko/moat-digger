@@ -26,9 +26,10 @@ build the same thing next month.
 Every idea you save lands on one page on your own computer: the ranking, the hours, the money,
 the moats and the threats. It is a plain HTML page and sends nothing anywhere.
 
-![Moat Digger dashboard with one invented idea: score 0 of 100, blocked because no stranger has paid, 146 hours of digging, no break-even in 36 months](examples/sample/dashboard.png)
+![Moat Digger dashboard with five invented ideas, ranked by score: Lift Logbook 41 of 100, Single Sock Exchange 13, This Could Be an Email 11, Invoice Reminder 0, and Houseplant Apologies, killed](examples/sample/dashboard.png)
 
-*The idea in the picture is invented, and EUR 100 an hour is the placeholder rate.*
+*All five ideas are [invented](examples/sample/README.md), and EUR 100 an hour is the placeholder
+rate.*
 
 ## What it cannot do
 It can tell you that the cat is probably dead, and that is all it can tell you. To find one
@@ -121,8 +122,14 @@ python3 skills/moat-digger/scripts/moat_digger.py table
 in the registry, `table` prints the comparison of all saved ideas.
 
 ## Example
-[examples/sample](examples/sample/README.md): an invented idea that shows the input file and
-the result. It scores 0 today, 2 as claimed and 0 once only the planned work counts.
+[examples/sample](examples/sample/README.md): five invented ideas with their input files, from a
+dull one that works to a charming one that was killed. One command builds the dashboard above:
+
+```bash
+python3 skills/moat-digger/scripts/moat_digger.py table --registry examples/sample
+```
+
+Then open `examples/sample/MOAT-DIGGER.html` in your browser.
 
 ## Files
 | Path | What |

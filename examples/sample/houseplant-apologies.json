@@ -1,0 +1,32 @@
+{
+  "name": "Houseplant Apologies",
+  "slug": "houseplant-apologies",
+  "date": "2026-12-29",
+  "framework_version": 2,
+  "verdict": "Invented example: photograph your dying plant and the app writes it an apology. A chat assistant does it for nothing, and the end user is usually dead by the second visit",
+  "pricing_model": "flat_tier",
+  "demand": {"level": 0, "note": "Invented: 300 likes, one marriage proposal, no payment"},
+  "economics": {"status": "unknown", "note": "Nobody has asked what it costs"},
+  "moat_trend": "none; it wilts",
+  "status": "killed 29 Dec 2026: a chat assistant writes the apology for nothing",
+  "digs": [
+    {"moat": "M7", "to": 3, "route": "Collect which apologies were followed by watering", "when": "Never: killed first", "hours": 50, "months": 12, "gate": "first_sale", "hours_basis": "Estimate: follow-up photos 30 h, comparison 20 h", "must_be_true": "The plant is still there for the second photo", "first_proof": "One plant forgives somebody", "confidence": "L", "source": "Invented for this example"}
+  ],
+  "scenarios": [
+    {
+      "label": "Today",
+      "attacks": {"V1": 2, "V2": 2, "V3": 1, "V4": 1, "V5": 0, "V6": 2, "V7": 0, "V8": 0, "V9": 1, "V10": 0, "V11": 0},
+      "moats": {"M1": 0, "M2": 0, "M3": 0, "M4": 0, "M5": 0, "M6": 0, "M7": 0, "M8": 0, "M9": 0, "M10": 0, "M11": 0}
+    },
+    {
+      "label": "Reachable",
+      "attacks": {"V1": 2, "V2": 2, "V3": 1, "V4": 1, "V5": 0, "V6": 2, "V7": 0, "V8": 0, "V9": 1, "V10": 0, "V11": 0},
+      "moats": {"M1": 2, "M2": 0, "M3": 0, "M4": 0, "M5": 0, "M6": 0, "M7": 3, "M8": 0, "M9": 0, "M10": 0, "M11": 0}
+    },
+    {
+      "label": "Stretch",
+      "attacks": {"V1": 2, "V2": 1, "V3": 1, "V4": 1, "V5": 0, "V6": 2, "V7": 0, "V8": 0, "V9": 1, "V10": 0, "V11": 0},
+      "moats": {"M1": 5, "M2": 3, "M3": 0, "M4": 2, "M5": 0, "M6": 0, "M7": 5, "M8": 0, "M9": 0, "M10": 0, "M11": 0}
+    }
+  ]
+}

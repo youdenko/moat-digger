@@ -1,3 +1,5 @@
 __pycache__/
 *.pyc
 .DS_Store
+# results pages built from the sample ideas
+examples/sample/*.html

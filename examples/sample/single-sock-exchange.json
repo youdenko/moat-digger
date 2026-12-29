@@ -1,0 +1,40 @@
+{
+  "name": "Single Sock Exchange",
+  "slug": "single-sock-exchange",
+  "date": "2026-12-29",
+  "framework_version": 2,
+  "verdict": "Invented example: post your widowed sock and get back a matching one. AI cannot copy it and strangers pay for it, but the postage costs more than the fee: every happy customer makes it poorer",
+  "pricing_model": "transactional",
+  "demand": {"level": 3, "note": "Invented: 41 strangers paid EUR 4 for a match; nobody has come back with a second sock yet"},
+  "economics": {"status": "fail", "note": "Invented: EUR 4 for a match, EUR 5 for two envelopes with stamps. It loses EUR 1 on every sock, before anybody's time"},
+  "moat_trend": "stable: the drawer of unmatched socks grows, and so does the smell",
+  "status": "live (fix the postage first)",
+  "digs": [
+    {"moat": "M1", "to": 3, "route": "Let laundrettes hand out the envelope and recommend the exchange", "when": "P1, after the postage is fixed", "hours": 25, "months": 3, "gate": "now", "hours_basis": "Estimate: envelopes 5 h, visits to ten laundrettes 20 h", "must_be_true": "Laundrettes are tired of their box of lost socks", "first_proof": "Three laundrettes ask for more envelopes", "confidence": "M", "source": "Invented for this example"},
+    {"moat": "M6", "to": 5, "route": "Collect the lost socks of whole cities in one pool, so that each new sock has more possible partners", "when": "P1, after the laundrettes", "hours": 35, "months": 6, "gate": "now", "hours_basis": "Estimate: collection rounds 20 h, sorting system 15 h", "must_be_true": "More socks really give more matches", "first_proof": "Half of the socks find a partner within a month", "confidence": "L", "source": "Invented for this example"}
+  ],
+  "revenue": {
+    "model": "EUR 4 for each matched sock.",
+    "price_once": 4, "price_month": 0, "first_sale_month": 1, "new_per_month": 25, "churn_month": 0, "margin": 0,
+    "hours_per_sale": 0.1, "run_hours_month": 5, "pace_hours_month": 30,
+    "basis": "All numbers are invented for this example. Margin set to zero, because the postage is higher than the fee.",
+    "confidence": "H"
+  },
+  "scenarios": [
+    {
+      "label": "Today",
+      "attacks": {"V1": 0, "V2": 1, "V3": 0, "V4": 0, "V5": 0, "V6": 0, "V7": 0, "V8": 0, "V9": 0, "V10": 0, "V11": 0},
+      "moats": {"M1": 1, "M2": 0, "M3": 3, "M4": 0, "M5": 0, "M6": 3, "M7": 0, "M8": 5, "M9": 0, "M10": 0, "M11": 0}
+    },
+    {
+      "label": "Reachable",
+      "attacks": {"V1": 0, "V2": 1, "V3": 0, "V4": 0, "V5": 0, "V6": 0, "V7": 0, "V8": 0, "V9": 0, "V10": 0, "V11": 0},
+      "moats": {"M1": 3, "M2": 0, "M3": 3, "M4": 0, "M5": 0, "M6": 5, "M7": 0, "M8": 6, "M9": 0, "M10": 0, "M11": 0}
+    },
+    {
+      "label": "Stretch",
+      "attacks": {"V1": 0, "V2": 1, "V3": 0, "V4": 0, "V5": 0, "V6": 0, "V7": 0, "V8": 0, "V9": 0, "V10": 0, "V11": 0},
+      "moats": {"M1": 5, "M2": 0, "M3": 4, "M4": 0, "M5": 0, "M6": 7, "M7": 3, "M8": 7, "M9": 0, "M10": 0, "M11": 0}
+    }
+  ]
+}

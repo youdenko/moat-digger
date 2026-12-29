@@ -1,0 +1,42 @@
+{
+  "name": "Lift Logbook",
+  "slug": "lift-logbook",
+  "date": "2026-12-29",
+  "framework_version": 2,
+  "verdict": "Invented example: a digital inspection logbook for lift maintenance firms. The dullest idea on the board and the only one with customers who stay: get it approved as an official record before a rival does",
+  "pricing_model": "flat_tier",
+  "demand": {"level": 4, "note": "Invented: 14 firms pay, none of them knew the founder, and 12 renewed after the first year"},
+  "economics": {"status": "pass", "note": "Invented: EUR 140 per firm a month, about 85% left after hosting and support"},
+  "moat_trend": "widening: every inspection adds a record that the firm has to keep",
+  "status": "live",
+  "digs": [
+    {"moat": "M1", "to": 6, "route": "Give inspectors a free read-only account, so that they ask the next firm to use the same logbook", "when": "P1, next 6 months", "hours": 40, "months": 5, "gate": "now", "hours_basis": "Estimate: account type 25 h, ten calls with inspectors 15 h", "must_be_true": "Inspectors may recommend a tool", "first_proof": "One firm signs up because an inspector told it to", "confidence": "M", "source": "Invented for this example"},
+    {"moat": "M2", "to": 8, "route": "Hold the full history of each lift, with parts, faults and signatures, and connect it to the firms' work orders", "when": "P1, next 12 months", "hours": 90, "months": 8, "gate": "now", "hours_basis": "Estimate: history import 40 h, work orders 50 h", "must_be_true": "Firms let the logbook replace the paper file", "first_proof": "One firm throws the paper file away", "confidence": "M", "source": "Invented for this example"},
+    {"moat": "M6", "to": 6, "route": "Bring the building owner, the maintenance firm and the inspector into the same record", "when": "P1, after the work orders", "hours": 70, "months": 9, "gate": "now", "hours_basis": "Estimate: roles and permissions 45 h, invitations 25 h", "must_be_true": "Owners want to see the record", "first_proof": "Ten owners log in twice", "confidence": "M", "source": "Invented for this example"},
+    {"moat": "M5", "to": 7, "route": "Apply to the inspection body to have the logbook accepted as the official record, held by the company itself", "when": "P2, as early as possible because of the waiting time", "hours": 120, "months": 14, "gate": "now", "hours_basis": "Estimate: application and audit 80 h, changes they ask for 40 h", "must_be_true": "The inspection body accepts digital records from a small supplier", "first_proof": "The application is accepted for review", "confidence": "L", "source": "Invented for this example"}
+  ],
+  "revenue": {
+    "model": "Subscription for maintenance firms, EUR 140 a month.",
+    "price_once": 0, "price_month": 140, "first_sale_month": 1, "new_per_month": 2, "churn_month": 0.01, "margin": 0.85,
+    "hours_per_sale": 3, "run_hours_month": 10, "pace_hours_month": 30,
+    "basis": "All numbers are invented for this example. Only new customers are counted.",
+    "confidence": "M"
+  },
+  "scenarios": [
+    {
+      "label": "Today",
+      "attacks": {"V1": 1, "V2": 1, "V3": 0, "V4": 1, "V5": 1, "V6": 0, "V7": 0, "V8": 0, "V9": 0, "V10": 0, "V11": 0},
+      "moats": {"M1": 4, "M2": 6, "M3": 2, "M4": 4, "M5": 4, "M6": 3, "M7": 2, "M8": 4, "M9": 0, "M10": 0, "M11": 0}
+    },
+    {
+      "label": "Reachable",
+      "attacks": {"V1": 1, "V2": 1, "V3": 0, "V4": 1, "V5": 0, "V6": 0, "V7": 0, "V8": 0, "V9": 0, "V10": 0, "V11": 0},
+      "moats": {"M1": 6, "M2": 8, "M3": 4, "M4": 5, "M5": 7, "M6": 6, "M7": 4, "M8": 5, "M9": 0, "M10": 0, "M11": 0}
+    },
+    {
+      "label": "Stretch",
+      "attacks": {"V1": 1, "V2": 1, "V3": 0, "V4": 1, "V5": 0, "V6": 0, "V7": 0, "V8": 0, "V9": 0, "V10": 0, "V11": 0},
+      "moats": {"M1": 7, "M2": 9, "M3": 6, "M4": 7, "M5": 8, "M6": 8, "M7": 6, "M8": 6, "M9": 0, "M10": 0, "M11": 0}
+    }
+  ]
+}

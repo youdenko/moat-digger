@@ -109,7 +109,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 34px 0 4px; }
 .panel details summary { color: var(--text-secondary); cursor: pointer; font-size: 12.5px; margin-top: 6px; }
 .matrix table { table-layout: fixed; }
 .matrix thead th:first-child { width: 170px; }
-.panel { padding: 14px 14px 10px; }
+.panel { padding: 14px 14px 10px; max-width: 640px; }
 .panel h3 { font-size: 15px; font-weight: 600; margin: 0; }
 .panel .stat { color: var(--text-secondary); margin: 2px 0 4px; font-size: 13px; }
 .panel .stat b { color: var(--text-primary); font-weight: 600; }
@@ -135,7 +135,7 @@ h2 { font-size: 17px; font-weight: 600; margin: 34px 0 4px; }
 .matrix { overflow-x: auto; padding: 6px 14px 10px; }
 .matrix table { border-collapse: separate; border-spacing: 3px; width: 100%; }
 .matrix th { font-size: 11.5px; font-weight: 500; color: var(--text-secondary); text-align: center; padding: 4px 2px; }
-.matrix th.rowh { text-align: left; color: var(--text-primary); font-size: 13px; font-weight: 600; white-space: nowrap; padding-right: 10px; }
+.matrix th.rowh { text-align: left; color: var(--text-primary); font-size: 13px; font-weight: 600; overflow-wrap: break-word; padding-right: 10px; }
 .matrix th small { display: block; font-size: 10.5px; }
 .mcell { text-align: center; border-radius: 6px; padding: 7px 4px; font-size: 13px; font-weight: 600;
   font-variant-numeric: tabular-nums; min-width: 58px; color: var(--ink-low); }
@@ -393,10 +393,10 @@ def ranking(ideas, tiers, rate, horizon):
             demand_chip(i), econ_chip(i), legal_chip(i), esc(i["verdict"]))
         money = money_chip(i, horizon) if i["live"] else ""
         if i["digs"] and i["unestimated"] == len(i["digs"]):
-            effort = '<div class="effort"><span>%d digs, hours not estimated</span>%s</div>' % (len(i["digs"]), money)
+            effort = '<div class="effort"><span>%s, hours not estimated</span>%s</div>' % (count_of(len(i["digs"]), "dig"), money)
         elif i["hours"] is not None and i["digs"]:
-            effort = '<div class="effort"><b>%d h</b><span>%s &middot; %d digs</span>%s%s</div>' % (
-                i["hours"], eur(i["hours"], rate), len(i["digs"]),
+            effort = '<div class="effort"><b>%d h</b><span>%s &middot; %s</span>%s%s</div>' % (
+                i["hours"], eur(i["hours"], rate), count_of(len(i["digs"]), "dig"),
                 "<span>%d not estimated</span>" % i["unestimated"] if i["unestimated"] else "", money)
         else:
             effort = '<div class="effort"><span>no dig plan</span>%s</div>' % money
